@@ -30,8 +30,14 @@ export function createRemoteAgentClient({ baseUrl, token, timeoutMs = 60000 }) {
   }
 
   return {
-    async run(payload) {
+    async respond(payload) {
       // payload: { telefone, resumo, mensagem, servicos, imagens, canal, persona }
+      // Devolve o envelope inteiro: o remoteAgent precisa de `type`, `name` e
+      // `arguments` quando o engine pede uma tool (texto sozinho perderia isso).
+      return post('/v1/respond', payload);
+    },
+    async run(payload) {
+      // Compatibilidade: atalho que devolve só o texto.
       const data = await post('/v1/respond', payload);
       return data.text || '';
     },
