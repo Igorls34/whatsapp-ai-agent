@@ -2,18 +2,57 @@ name: Deploy
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: O que deployar
+        required: true
+        default: backend
+        type: choice
+        options:
+          - backend
+          - engine
+          - frontend
+          - all
   push:
     branches: [master]
+  repository_dispatch:
+    types: [deploy-backend, deploy-engine, deploy-frontend, deploy-all]
 
 concurrency:
   group: whatsapp-ai-agent-deploy
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
-    # Runner self-hosted roda DENTRO do homesrv (LAN), portanto alcança o app local.
-    # Registrado com a label "whatsapp-ai-agent".
+    # Runner self-hosted roda DENTRO do homesrv (LAN) e alcança os apps locais.
     runs-on: [self-hosted, whatsapp-ai-agent]
+    timeout-minutes: 20
     steps:
-      - name: Deploy local (git pull + npm ci + restart + healthcheck)
+      - name: Deploy do engine de IA
+        if: >-
+          (github.event_name == 'repository_dispatch' && (github.event.action == 'deploy-engine' || github.event.action == 'deploy-all')) ||
+          (github.event_name == 'workflow_dispatch' && (github.event.inputs.target == 'engine' || github.event.inputs.target == 'all'))
+        run: bash /home/igordev/apps/whatsapp-ai-agent-engine/deploy/deploy.sh
+
+      - name: Deploy do frontend
+        if: >-
+          (github.event_name == 'repository_dispatch' && (github.event.action == 'deploy-frontend' || github.event.action == 'deploy-all')) ||
+          (github.event_name == 'workflow_dispatch' && (github.event.inputs.target == 'frontend' || github.event.inputs.target == 'all'))
+        run: bash /home/igordev/apps/whatsapp-ai-frontend/deploy/deploy.sh
+
+      - name: Deploy do backend
+        if: >-
+          github.event_name == 'push' ||
+          (github.event_name == 'repository_dispatch' && (github.event.action == 'deploy-backend' || github.event.action == 'deploy-all')) ||
+          (github.event_name == 'workflow_dispatch' && (github.event.inputs.target == 'backend' || github.event.inputs.target == 'all'))
         run: bash /home/igordev/apps/whatsapp-ai-agent/deploy/deploy.sh
+
+      - name: Resumo dos healthchecks
+        if: always()
+        run: |
+          echo "backend:  $(curl -sf http://127.0.0.1:4000/health || echo DOWN)"
+          echo "engine:   $(curl -sf http://127.0.0.1:4100/health || echo DOWN)"
+          echo "frontend: $(curl -sf -o /dev/null -w '%{http_code}' http://127.0.0.1:4200/index.html || echo DOWN)"
