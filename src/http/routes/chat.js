@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { json, readBody } from '../respond.js';
 
 const LIMITE_MSGS_POR_MINUTO = 12;
-// Permite embutir o chat em um site externo (portfólio).
+// Mantido por compatibilidade; o servidor já aplica CORS em todas as respostas.
 const CORS = { 'Access-Control-Allow-Origin': '*' };
 
 export function registrarRotasChat(router, { config, repos, memory, webAgent, conversation }) {

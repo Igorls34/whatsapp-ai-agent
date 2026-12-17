@@ -81,6 +81,9 @@ $SUDO "$NGINX_BIN" -t
 $SUDO systemctl reload nginx
 echo "[nginx] reload concluído."
 
+# O reload sinaliza o master; os workers podem levar um instante para trocar.
+sleep 2
+
 echo "=== Verificação local ==="
 curl -sS -o /dev/null -w 'gateway:8080 /api/agente/status -> %{http_code}\n' \
   http://127.0.0.1:8080/api/agente/status || true
