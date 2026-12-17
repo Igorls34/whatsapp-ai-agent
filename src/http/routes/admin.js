@@ -1,11 +1,5 @@
-// Rotas do painel (dashboard, serviços, agenda, clientes, persona).
-//
-// No servidor unificado o painel fica em `/admin` (com assets em `/vendor/*` e
-// APIs em `/api/*`). No modo avulso (`npm run admin`) o painel fica na raiz `/`,
-// por isso a lista de caminhos da página é parametrizável.
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+// Rotas da API do painel (dashboard, serviços, agenda, clientes, persona).
+// O HTML do painel vive no repo do frontend (Netlify); aqui só há JSON.
 import {
   carregarPersona,
   salvarPersona,
@@ -14,12 +8,7 @@ import {
   caminhoPersona,
 } from '../../prompt/persona.js';
 import { buildSystemPrompt } from '../../prompt/systemPrompt.js';
-import { html, json, readBody, serveFileFrom } from '../respond.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ADMIN_DIR = path.resolve(__dirname, '..', '..', 'admin');
-const HTML_PATH = path.join(ADMIN_DIR, 'index.html');
-const VENDOR_DIR = path.join(ADMIN_DIR, 'vendor');
+import { json, readBody } from '../respond.js';
 
 const STATUS_AGENDA = new Set(['livre', 'agendado', 'confirmada', 'cancelada']);
 
@@ -54,18 +43,8 @@ function sanitizarAgendamento(body, parcial = false) {
   return { dados: { status: status || undefined, data_hora: data_hora || undefined, cliente_telefone, cliente_nome, motivo } };
 }
 
-export function registrarRotasAdmin(router, { repos, pagePaths = ['/admin', '/admin/'] }) {
-  const pagina = fs.readFileSync(HTML_PATH, 'utf8');
+export function registrarRotasAdmin(router, { repos }) {
   const admin = { guard: 'admin' };
-
-  // Página do painel
-  for (const caminho of pagePaths) {
-    router.get(caminho, ({ res }) => html(res, 200, pagina), admin);
-  }
-
-  // Assets locais (Bootstrap) — painel 100% offline. Sem guard: CSS não é sigiloso
-  // e a página em si continua protegida pelo token quando configurado.
-  router.get('/vendor/:arquivo', ({ res, params }) => serveFileFrom(res, VENDOR_DIR, params.arquivo));
 
   // GET /api/dashboard — resumo para a mini-gestão
   router.get('/api/dashboard', ({ res }) => json(res, 200, { ok: true, painel: repos.obterResumoPainel() }), admin);

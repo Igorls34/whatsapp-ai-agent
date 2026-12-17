@@ -1,24 +1,16 @@
-// Rotas do chat web (página no navegador + API usada pelo front-end).
+// Rotas da API do chat web. O HTML vive no repo do frontend (Netlify).
 //
 // Serve a mesma conversa do agente de WhatsApp, mas por HTTP: o cérebro é o
 // mesmo (`brain`), só muda o canal ('web'). O front chama `/api/start` e
-// `/api/chat` — caminhos mantidos desde a versão anterior.
-import fs from 'node:fs';
-import path from 'node:path';
+// `/api/chat`.
 import crypto from 'node:crypto';
-import { fileURLToPath } from 'node:url';
-import { html, json, readBody } from '../respond.js';
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const PAGINA_PATH = path.resolve(__dirname, '..', '..', 'web', 'index.html');
+import { json, readBody } from '../respond.js';
 
 const LIMITE_MSGS_POR_MINUTO = 12;
 // Permite embutir o chat em um site externo (portfólio).
 const CORS = { 'Access-Control-Allow-Origin': '*' };
 
 export function registrarRotasChat(router, { config, repos, memory, webAgent, conversation }) {
-  const pagina = fs.readFileSync(PAGINA_PATH, 'utf8');
-
   // Respostas atendendo simultaneamente (teto anti-gargalo para o LLM local)
   let atendimentosEmCurso = 0;
 
@@ -113,10 +105,6 @@ export function registrarRotasChat(router, { config, repos, memory, webAgent, co
       partes: conversation.separarPartes(reply),
     };
   }
-
-  // Página do chat (raiz do app unificado; `/chat` como alias)
-  router.get('/', ({ res }) => html(res, 200, pagina));
-  router.get('/chat', ({ res }) => html(res, 200, pagina));
 
   // Nova sessão: gera id e registra o visitante (sem boas-vindas)
   router.get('/api/start', ({ res, url }) => {

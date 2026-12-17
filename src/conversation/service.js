@@ -3,7 +3,7 @@
 // Concentra a parte do fluxo que é idêntica entre WhatsApp, chat web (e futuros
 // canais): separar a resposta em múltiplas mensagens, rodar o agente com o
 // catálogo + imagens, manter a memória de longo prazo e registrar a interação.
-// Os transports (src/whatsapp/, src/web/) cuidam do que é específico de cada
+// Os transports (src/whatsapp/ e a API HTTP) cuidam do que é específico de cada
 // meio (boas-vindas, mídia, rate-limit, envio pelo socket).
 //
 // Recebe um `brain` (src/core/brain.js). Não tem imports com efeitos colaterais

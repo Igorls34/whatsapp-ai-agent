@@ -131,28 +131,17 @@ export const config = {
     inativoHoras: Number(process.env.WELCOME_INACTIVE_HORAS || 24),
   },
 
-  // Servidor HTTP unificado (chat + painel + QR + health numa porta só).
-  // Padrão: 127.0.0.1:4000 — não expõe nada na rede além do necessário.
-  // Para parear o WhatsApp de outro aparelho, use HTTP_HOST=0.0.0.0 e defina
-  // ADMIN_TOKEN (o painel fica protegido; o chat/QR seguem públicos).
+  // Servidor HTTP da API (JSON, /qr.png e /health) numa porta só.
+  // Padrão: 127.0.0.1:4000 — exponha via nginx/ngrok, não direto na LAN.
   http: {
-    host: process.env.HTTP_HOST || process.env.WEB_HOST || '127.0.0.1',
-    port: Number(process.env.HTTP_PORT || process.env.WEB_PORT || 4000),
+    host: process.env.HTTP_HOST || '127.0.0.1',
+    port: Number(process.env.HTTP_PORT || 4000),
   },
 
-  // Painel admin — usado apenas pelo modo avulso (`npm run admin`).
-  // No sistema unificado o painel é servido em /admin na porta `http`.
+  // Painel admin: o HTML está no frontend; aqui fica só o guard da API.
+  // Se preenchido, as rotas admin exigem "Authorization: Bearer TOKEN".
   admin: {
-    port: Number(process.env.ADMIN_PORT || 3000),
-    // Se preenchido, o painel exige autenticação (token): envie "Authorization: Bearer TOKEN"
     token: process.env.ADMIN_TOKEN || '',
-  },
-
-  // Chat web — usado apenas pelo modo avulso (`npm run web`).
-  // No sistema unificado o chat é servido em `/` na porta `http`.
-  web: {
-    host: process.env.WEB_HOST || '127.0.0.1',
-    port: Number(process.env.WEB_PORT || 4000),
   },
 
   // Controle de gargalos (backpressure)

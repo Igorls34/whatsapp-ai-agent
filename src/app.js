@@ -74,8 +74,8 @@ export function criarAplicacao({ config: cfg = config } = {}) {
     });
     servidorAberto = true;
     console.log(
-      `[app] Sistema no ar em http://${cfg.http.host}:${cfg.http.port}` +
-        ' — chat / · painel /admin · QR /qr · health /health'
+      `[app] API no ar em http://${cfg.http.host}:${cfg.http.port}` +
+        ' — /api/* · /qr.png · /health'
     );
 
     // Auto-seed: no boot e a cada 12h.
@@ -106,8 +106,8 @@ export function criarAplicacao({ config: cfg = config } = {}) {
       outbox.drenar().catch((err) => console.error('[notif] falha ao drenar avisos:', err.message));
     });
 
-    // WhatsApp: QR vai para /qr; status alimenta /health.
-    // Não derruba o processo se o WhatsApp falhar no boot: HTTP/health/QR
+    // WhatsApp: status em /api/qr e imagem em /qr.png; /health é alimentado aqui.
+    // Não derruba o processo se o WhatsApp falhar no boot: API/health/QR
     // permanecem no ar para permitir re-pareamento e diagnóstico.
     connectWhatsApp({
       onMessage,
@@ -128,7 +128,7 @@ export function criarAplicacao({ config: cfg = config } = {}) {
         }
       },
     }).catch((err) => {
-      console.error('[whatsapp] falha ao iniciar (app segue no ar para /qr e /health):', err.message);
+      console.error('[whatsapp] falha ao iniciar (API segue no ar para /api/qr e /health):', err.message);
     });
 
     return servidor;

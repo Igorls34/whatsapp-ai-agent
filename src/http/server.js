@@ -1,9 +1,8 @@
-// Montagem do servidor HTTP unificado.
+// Montagem do servidor HTTP do backend — somente API.
 //
-// Um único listener serve tudo o que antes ficava espalhado em portas/processos:
-//   /        → chat web
-//   /admin   → painel de gestão (assets em /vendor/*, APIs em /api/*)
-//   /qr      → pareamento do WhatsApp (/api/qr e /qr.png)
+// O HTML do chat, do painel e do QR vive no repo do frontend (Netlify).
+//   /api/*   → chat, painel, configurações, agente e pareamento
+//   /qr.png  → imagem do QR do WhatsApp
 //   /health  → healthcheck do app
 import http from 'node:http';
 import { createRouter } from './router.js';
@@ -16,9 +15,9 @@ import { registrarRotasHealth } from './routes/health.js';
 import { registrarRotasConfiguracoes } from './routes/configuracoes.js';
 import { registrarRotasAgente } from './routes/agente.js';
 
-export function criarRouterPadrao({ config, brain, repos, memory, webAgent, conversation, qrState, pagePathsAdmin, onAgendaAlterada }) {
+export function criarRouterPadrao({ config, brain, repos, memory, webAgent, conversation, qrState, onAgendaAlterada }) {
   const router = createRouter({ guards: { admin: criarGuardAdmin(config.admin.token) } });
-  registrarRotasAdmin(router, { repos: repos || brain.repos, pagePaths: pagePathsAdmin });
+  registrarRotasAdmin(router, { repos: repos || brain.repos });
   registrarRotasChat(router, { config, repos: repos || brain.repos, memory, webAgent, conversation });
   registrarRotasQr(router, { qrState });
   registrarRotasHealth(router, { brain, qrState });

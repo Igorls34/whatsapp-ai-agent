@@ -4,7 +4,7 @@
 // (opencode local), o summarizer, o imageService e a outbox de notificações.
 // Cada canal (whatsapp, web, futuros) monta seu par executor+agent a partir
 // deste cérebro, sem duplicar o setup — que antes era repetido em src/index.js,
-// src/web/server.js e src/admin/server.js.
+// Os HTMLs ficam no repo do frontend; aqui há apenas API.
 import { openDatabase } from '../db/database.js';
 import { createRepositories } from '../db/repositories.js';
 import { createConversationMemory } from '../memory/conversationMemory.js';
