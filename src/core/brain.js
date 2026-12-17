@@ -12,6 +12,7 @@ import { createLocalOpencodeAdapter } from '../llm/localOpencodeAdapter.js';
 import { createAgent } from '../llm/agent.js';
 import { createSummarizer } from '../llm/summarizer.js';
 import { createToolExecutor } from '../services/toolExecutor.js';
+import { wrapChannelAgent } from '../llm/agentMode.js';
 import { createImageService } from '../services/imageService.js';
 import { createSendPacer } from '../services/backpressure.js';
 import { createOutbox } from '../notifications/outbox.js';
@@ -89,7 +90,8 @@ export function createBrain({ config }) {
       outbox,
       canal,
     });
-    const agent = createAgent({ adapter, executor, canal });
+    const agentLocal = createAgent({ adapter, executor, canal });
+    const agent = wrapChannelAgent({ agentLocal, executor, config, canal });
     return { executor, agent };
   }
 
