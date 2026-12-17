@@ -85,6 +85,13 @@ export const config = {
     },
   },
 
+  // Agente especializado: local (embutido) ou remote (serviço via HTTP).
+  agent: {
+    mode: process.env.AGENT_MODE || 'local',
+    url: process.env.AGENT_ENGINE_URL || 'http://127.0.0.1:4100',
+    token: process.env.AGENT_ENGINE_TOKEN || '',
+  },
+
   // Agenda
   agenda: {
     // Horários de TRABALHO (bloqueados para agendamento).
