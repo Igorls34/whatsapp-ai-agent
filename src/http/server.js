@@ -36,7 +36,7 @@ export function criarServidorHttp({ router, logPrefixo = 'http' }) {
       res.writeHead(204, {
         'Access-Control-Allow-Origin': '*',
         'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+        'Access-Control-Allow-Headers': 'Content-Type, Authorization, Ngrok-Skip-Browser-Warning',
       });
       return res.end();
     }
