@@ -26,17 +26,24 @@ export function criarRouterPadrao({ config, brain, repos, memory, webAgent, conv
   return router;
 }
 
+// CORS para o front hospedado no Netlify (origem diferente da API via ngrok).
+// Vale para preflight e para as respostas reais — sem isto o navegador bloqueia.
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, Ngrok-Skip-Browser-Warning',
+};
+
 // Cria o servidor HTTP a partir de um router. Trata CORS (preflight) e converte
 // erros não capturados em 500, sem derrubar o processo.
 export function criarServidorHttp({ router, logPrefixo = 'http' }) {
   return http.createServer(async (req, res) => {
-    // CORS: permite embutir o chat em um site externo (portfólio).
+    for (const [nome, valor] of Object.entries(CORS)) {
+      if (typeof res.setHeader === 'function') res.setHeader(nome, valor);
+    }
+
     if (req.method === 'OPTIONS') {
-      res.writeHead(204, {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
-        'Access-Control-Allow-Headers': 'Content-Type, Authorization, Ngrok-Skip-Browser-Warning',
-      });
+      res.writeHead(204);
       return res.end();
     }
 
