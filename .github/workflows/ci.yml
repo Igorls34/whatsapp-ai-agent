@@ -45,7 +45,7 @@ jobs:
             const db = openDatabase('/tmp/wa-ci-smoke.db');
             const repos = createRepositories(db);
             const p = carregarPersona();
-            console.log('OK config: admin=' + config.admin.port + ' web=' + config.web.port + ' llm=' + config.llm.backend);
+            console.log('OK config: http=' + config.http.host + ':' + config.http.port + ' llm=' + config.llm.backend);
             console.log('OK db+repos + persona.negocio=' + p.negocio);
             db.close();
           "
