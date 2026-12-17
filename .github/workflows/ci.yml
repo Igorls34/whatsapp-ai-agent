@@ -31,7 +31,9 @@ jobs:
           done
 
       - name: Checagem de sintaxe (shell)
-        run: bash -n deploy/deploy.sh
+        run: |
+          bash -n deploy/deploy.sh
+          bash -n deploy/install-nginx-route.sh
 
       - name: Smoke test (config + banco + schema + repos)
         run: |

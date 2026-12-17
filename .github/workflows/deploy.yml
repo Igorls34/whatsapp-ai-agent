@@ -11,12 +11,11 @@ on:
         options:
           - backend
           - engine
-          - frontend
           - all
   push:
     branches: [master]
   repository_dispatch:
-    types: [deploy-backend, deploy-engine, deploy-frontend, deploy-all]
+    types: [deploy-backend, deploy-engine, deploy-all]
 
 concurrency:
   group: whatsapp-ai-agent-deploy
@@ -37,12 +36,6 @@ jobs:
           (github.event_name == 'workflow_dispatch' && (github.event.inputs.target == 'engine' || github.event.inputs.target == 'all'))
         run: bash /home/igordev/apps/whatsapp-ai-agent-engine/deploy/deploy.sh
 
-      - name: Deploy do frontend
-        if: >-
-          (github.event_name == 'repository_dispatch' && (github.event.action == 'deploy-frontend' || github.event.action == 'deploy-all')) ||
-          (github.event_name == 'workflow_dispatch' && (github.event.inputs.target == 'frontend' || github.event.inputs.target == 'all'))
-        run: bash /home/igordev/apps/whatsapp-ai-frontend/deploy/deploy.sh
-
       - name: Deploy do backend
         if: >-
           github.event_name == 'push' ||
@@ -53,6 +46,5 @@ jobs:
       - name: Resumo dos healthchecks
         if: always()
         run: |
-          echo "backend:  $(curl -sf http://127.0.0.1:4000/health || echo DOWN)"
-          echo "engine:   $(curl -sf http://127.0.0.1:4100/health || echo DOWN)"
-          echo "frontend: $(curl -sf -o /dev/null -w '%{http_code}' http://127.0.0.1:4200/index.html || echo DOWN)"
+          echo "backend: $(curl -sf http://127.0.0.1:4000/health || echo DOWN)"
+          echo "engine:  $(curl -sf http://127.0.0.1:4100/health || echo DOWN)"
