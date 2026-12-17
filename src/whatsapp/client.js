@@ -108,15 +108,36 @@ export async function connectWhatsApp({ onMessage, onSocket, onQr, onStatus } = 
     }
 
     if (connection === 'close') {
-      const loggedOut = lastDisconnect?.error?.output?.statusCode === DisconnectReason.loggedOut;
+      const statusCode = lastDisconnect?.error?.output?.statusCode;
+      const loggedOut =
+        statusCode === DisconnectReason.loggedOut ||
+        statusCode === DisconnectReason.badSession ||
+        statusCode === 401;
       avisar(onStatus, loggedOut ? 'loggedOut' : 'close');
       if (loggedOut) {
-        console.log('[whatsapp] Sessão encerrada (logout). Rode de novo para escanear o QR.');
-        process.exit(1);
+        console.log('[whatsapp] Sessão encerrada/inválida (logout). Limpando sessão para novo pareamento por QR...');
+        try {
+          fs.rmSync(config.waSessionDir, { recursive: true, force: true });
+          fs.mkdirSync(config.waSessionDir, { recursive: true });
+          console.log('[whatsapp] Sessão limpa. Aguardando novo QR em /qr.');
+        } catch (err) {
+          console.error('[whatsapp] Falha ao limpar sessão:', err.message);
+        }
+        // Mantém o processo/HTTP no ar e reinicia a conexão para gerar novo QR.
+        setTimeout(() => {
+          connectWhatsApp(opcoes).catch((err) => {
+            console.error('[whatsapp] Falha ao reiniciar após logout:', err.message);
+          });
+        }, 2000);
+        return;
       }
-      console.log('[whatsapp] Conexão caiu. Reconectando em 3s...');
+      console.log(`[whatsapp] Conexão caiu (status=${statusCode ?? 'desconhecido'}). Reconectando em 3s...`);
       // Reconecta com os MESMOS callbacks (antes o onSocket/onQr se perdia aqui).
-      setTimeout(() => connectWhatsApp(opcoes), 3000);
+      setTimeout(() => {
+        connectWhatsApp(opcoes).catch((err) => {
+          console.error('[whatsapp] Falha ao reconectar:', err.message);
+        });
+      }, 3000);
     }
   });
 

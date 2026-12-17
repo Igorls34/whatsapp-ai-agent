@@ -107,6 +107,8 @@ export function criarAplicacao({ config: cfg = config } = {}) {
     });
 
     // WhatsApp: QR vai para /qr; status alimenta /health.
+    // Não derruba o processo se o WhatsApp falhar no boot: HTTP/health/QR
+    // permanecem no ar para permitir re-pareamento e diagnóstico.
     connectWhatsApp({
       onMessage,
       onSocket: (socket) => brain.setSocket(socket),
@@ -115,12 +117,18 @@ export function criarAplicacao({ config: cfg = config } = {}) {
         else qrState.limparQr();
       },
       onStatus: (status) => {
-        if (status === 'open') qrState.conectar();
-        else qrState.desconectar();
+        if (status === 'open') {
+          qrState.conectar();
+        } else {
+          qrState.desconectar();
+          if (status === 'loggedOut') {
+            // Limpa QR antigo; o client.js já reinicia a conexão para gerar novo QR.
+            qrState.limparQr();
+          }
+        }
       },
     }).catch((err) => {
-      console.error('[whatsapp] falha ao iniciar:', err);
-      process.exit(1);
+      console.error('[whatsapp] falha ao iniciar (app segue no ar para /qr e /health):', err.message);
     });
 
     return servidor;
